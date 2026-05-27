@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Students CRUD</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, button { padding: 8px; margin: 5px; }
+    li { margin: 8px 0; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<h1>Students CRUD</h1>
+
+<input id="name" placeholder="Enter name">
+<button onclick="addStudent()">Add</button>
+
+<h3>Students List:</h3>
+<ul id="list"></ul>
+
+<script>
+const API = "https://fatapitohafsa.onrender.com";
+
+// 🟢 ADD
+function addStudent() {
+    let name = document.getElementById("name").value;
+    if (!name) return;
+
+    fetch(API + "/students", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name})
+    })
+    .then(() => {
+        document.getElementById("name").value = "";
+        getStudents();
+    });
+}
+
+// 🔵 GET
+function getStudents() {
+    fetch(API + "/students")
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.data.forEach((s, i) => {
+            list.innerHTML += `
+                <li>
+                    ${s}
+                    <button onclick="deleteStudent(${i})">Delete</button>
+                    <button onclick="updateStudent(${i}, '${s}')">Update</button>
+                </li>
+            `;
+        });
+    });
+}
+
+// 🔴 DELETE
+function deleteStudent(index) {
+    fetch(API + "/students/" + index, {
+        method: "DELETE"
+    })
+    .then(() => getStudents());
+}
+
+// 🟡 UPDATE (جديد)
+function updateStudent(index, oldName) {
+    let newName = prompt("Update name:", oldName);
+
+    if (!newName) return;
+
+    fetch(API + "/students/" + index, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: newName})
+    })
+    .then(() => getStudents());
+}
+
+// تشغيل أولي
+getStudents();
+</script>
+
+</body>
+</html>
